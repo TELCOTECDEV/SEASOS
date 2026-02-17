@@ -1,0 +1,18 @@
+# Node
+node_modules/
+dist/
+.env
+
+# Flutter
+.dart_tool/
+.build/
+ios/Pods/
+android/.gradle/
+build/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
