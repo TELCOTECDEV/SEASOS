@@ -1,0 +1,447 @@
+/* ============================================
+   🌊 SUB-HEADER MARITIME - MAIN STYLES
+   ============================================ */
+
+.sub-header-maritime {
+  background: linear-gradient(135deg, #f0f7fc 0%, #e8f3f9 100%);
+  border-bottom: 2px solid rgba(0, 180, 216, 0.2);
+  padding: 0.85rem 1.25rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* ✅ Container */
+.sub-header-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+/* ============================================
+   📌 LEFT - PAGE TITLE SECTION
+   ============================================ */
+
+.sub-header-left {
+  flex: 1;
+  min-width: 200px;
+}
+
+.page-title-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-title-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.page-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(0, 180, 216, 0.15), rgba(0, 100, 150, 0.1));
+  border: 1px solid rgba(0, 180, 216, 0.3);
+}
+
+.page-icon-symbol {
+  width: 20px;
+  height: 20px;
+  color: #0b2c4d;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0b2c4d;
+  text-transform: capitalize;
+  letter-spacing: 0.5px;
+}
+
+.page-subtitle {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #4b6f8f;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* ============================================
+   🧭 RIGHT - BREADCRUMB SECTION
+   ============================================ */
+
+.sub-header-right {
+  flex: 1;
+  min-width: 240px;
+  text-align: right;
+}
+
+/* ✅ Breadcrumb Nav */
+.breadcrumb-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.breadcrumb {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* ✅ Breadcrumb Item */
+.breadcrumb-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.breadcrumb-item:first-child {
+  gap: 4px;
+}
+
+/* ✅ Breadcrumb Link */
+.breadcrumb-link {
+  color: #0b2c4d;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.35rem 0.5rem;
+  border-radius: 4px;
+}
+
+.breadcrumb-link:hover {
+  color: #00b4d8;
+  background: rgba(0, 180, 216, 0.1);
+}
+
+.breadcrumb-link.home-link {
+  padding: 0.35rem 0.75rem;
+  background: rgba(0, 180, 216, 0.08);
+  border: 1px solid rgba(0, 180, 216, 0.2);
+  border-radius: 6px;
+}
+
+.breadcrumb-link.home-link:hover {
+  background: rgba(0, 180, 216, 0.15);
+  border-color: rgba(0, 180, 216, 0.4);
+}
+
+/* ✅ Breadcrumb Icon */
+.breadcrumb-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+
+.breadcrumb-link:hover .breadcrumb-icon {
+  transform: scale(1.15);
+}
+
+/* ✅ Separator */
+.breadcrumb-separator {
+  width: 12px;
+  height: 12px;
+  color: rgba(11, 44, 77, 0.3);
+  flex-shrink: 0;
+  margin: 0 2px;
+}
+
+/* ✅ Current Page (Last Item) */
+.breadcrumb-current {
+  color: #00b4d8;
+  font-weight: 700;
+  padding: 0.35rem 0.75rem;
+  background: rgba(0, 180, 216, 0.12);
+  border-radius: 6px;
+  border-left: 2px solid #00b4d8;
+  padding-left: 0.55rem;
+}
+
+/* ============================================
+   🌊 SUB-HEADER DIVIDER
+   ============================================ */
+
+.sub-header-divider {
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 180, 216, 0.3) 50%,
+    transparent 100%
+  );
+  margin-top: 0.7rem;
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ============================================
+   📱 RESPONSIVE - TABLET
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .sub-header-maritime {
+    padding: 0.85rem 1.1rem;
+  }
+
+  .sub-header-container {
+    gap: 1.5rem;
+  }
+
+  .page-title {
+    font-size: 1.35rem;
+  }
+
+  .page-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .page-icon-symbol {
+    width: 18px;
+    height: 18px;
+  }
+
+  .breadcrumb-link {
+    font-size: 0.85rem;
+    padding: 0.3rem 0.4rem;
+  }
+
+  .breadcrumb-link.home-link {
+    padding: 0.3rem 0.6rem;
+  }
+
+  .breadcrumb-separator {
+    width: 10px;
+    height: 10px;
+    margin: 0 1px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sub-header-maritime {
+    padding: 0.75rem 0.9rem;
+  }
+
+  .sub-header-container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .sub-header-right {
+    width: 100%;
+    text-align: left;
+  }
+
+  .breadcrumb-nav {
+    justify-content: flex-start;
+  }
+
+  .breadcrumb {
+    justify-content: flex-start;
+  }
+
+  .page-title {
+    font-size: 1.25rem;
+  }
+
+  .page-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .page-icon-symbol {
+    width: 18px;
+    height: 18px;
+  }
+
+  .page-title-section {
+    gap: 10px;
+  }
+
+  .breadcrumb-item {
+    font-size: 0.8rem;
+    gap: 6px;
+  }
+
+  .breadcrumb-separator {
+    width: 10px;
+    height: 10px;
+  }
+
+  .breadcrumb-link {
+    padding: 0.25rem 0.35rem;
+  }
+
+  .breadcrumb-current {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .sub-header-maritime {
+    padding: 0.7rem 0.8rem;
+  }
+
+  .sub-header-container {
+    gap: 0.75rem;
+  }
+
+  .page-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .page-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+  }
+
+  .page-icon-symbol {
+    width: 16px;
+    height: 16px;
+  }
+
+  .page-title-section {
+    gap: 8px;
+  }
+
+  .breadcrumb {
+    gap: 2px;
+  }
+
+  .breadcrumb-item {
+    font-size: 0.75rem;
+    gap: 4px;
+  }
+
+  .breadcrumb-separator {
+    width: 8px;
+    height: 8px;
+    margin: 0;
+  }
+
+  .breadcrumb-link {
+    padding: 0.2rem 0.3rem;
+    font-size: 0.75rem;
+  }
+
+  .breadcrumb-link.home-link {
+    padding: 0.2rem 0.4rem;
+  }
+
+  .breadcrumb-icon {
+    width: 12px;
+    height: 12px;
+  }
+
+  .breadcrumb-current {
+    padding: 0.2rem 0.4rem;
+    font-size: 0.75rem;
+    border-left-width: 1px;
+    padding-left: 0.3rem;
+  }
+
+  .sub-header-divider {
+    margin-top: 0.5rem;
+  }
+}
+
+/* ============================================
+   🌙 DARK MODE SUPPORT
+   ============================================ */
+
+@media (prefers-color-scheme: dark) {
+  .sub-header-maritime {
+    background: linear-gradient(135deg, #1a2a42 0%, #1e3a52 100%);
+    border-bottom-color: rgba(0, 180, 216, 0.3);
+  }
+
+  .page-title {
+    color: #e0f2ff;
+  }
+
+  .page-icon {
+    background: rgba(0, 180, 216, 0.15);
+    border-color: rgba(0, 180, 216, 0.3);
+  }
+
+  .page-icon-symbol {
+    color: #e0f2ff;
+  }
+
+  .breadcrumb-link {
+    color: #a0c9e0;
+  }
+
+  .breadcrumb-link:hover {
+    color: #00b4d8;
+    background: rgba(0, 180, 216, 0.15);
+  }
+
+  .breadcrumb-link.home-link {
+    background: rgba(0, 180, 216, 0.12);
+    border-color: rgba(0, 180, 216, 0.3);
+  }
+
+  .breadcrumb-separator {
+    color: rgba(160, 201, 224, 0.3);
+  }
+
+  .breadcrumb-current {
+    color: #00b4d8;
+    background: rgba(0, 180, 216, 0.15);
+    border-left-color: #00b4d8;
+  }
+
+  .page-subtitle {
+    color: #9bc1dd;
+  }
+}
+
+/* ============================================
+   ♿ ACCESSIBILITY
+   ============================================ */
+
+.breadcrumb-link:focus,
+.breadcrumb-link.home-link:focus {
+  outline: 2px solid #00b4d8;
+  outline-offset: 2px;
+}
+
+.breadcrumb-link:focus-visible {
+  outline: 2px solid #00b4d8;
+  outline-offset: 2px;
+}

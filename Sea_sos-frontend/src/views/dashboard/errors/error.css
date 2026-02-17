@@ -1,0 +1,540 @@
+/* ============================================
+   🎨 ERROR PAGES - GOUVERNEMENT STYLE
+   ============================================ */
+
+.error-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* ✅ 404 ERROR */
+.error-404 {
+  background: linear-gradient(135deg, #f0f7fc 0%, #ffffff 100%);
+}
+
+/* ✅ 500 ERROR */
+.error-500 {
+  background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%);
+}
+
+/* ✅ 401 ERROR */
+.error-401 {
+  background: linear-gradient(135deg, #fffbf0 0%, #fff0e0 100%);
+}
+
+/* ============================================
+   🌊 BACKGROUND & WAVES
+   ============================================ */
+
+.error-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 300px;
+  opacity: 0.6;
+}
+
+.error-waves {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ============================================
+   📦 CONTAINER
+   ============================================ */
+
+.error-container {
+  position: relative;
+  z-index: 2;
+}
+
+/* ============================================
+   🔴 ERROR CODE
+   ============================================ */
+
+.error-code-wrapper {
+  position: relative;
+  margin-bottom: 2rem;
+}
+
+.error-code {
+  font-size: 120px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #001a33 0%, #003d66 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 0;
+  letter-spacing: -2px;
+  line-height: 1;
+  text-shadow: 0 4px 20px rgba(0, 26, 51, 0.1);
+}
+
+/* ✅ 500 Error Code */
+.error-500-code {
+  position: relative;
+}
+
+.error-500-code .error-code {
+  background: linear-gradient(135deg, #dc3545 0%, #ff6b6b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.error-icon-large {
+  position: absolute;
+  top: 20px;
+  right: 40px;
+  color: #dc3545;
+  opacity: 0.2;
+  animation: pulse 3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* ✅ 401 Error Code */
+.error-401-code .error-code {
+  background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.error-icon-lock {
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffc107;
+  opacity: 0.15;
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0px);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-20px);
+  }
+}
+
+/* ============================================
+   📌 TITLE & SUBTITLE
+   ============================================ */
+
+.error-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #001a33;
+  margin: 1rem 0 0.5rem 0;
+  letter-spacing: -0.5px;
+}
+
+.error-500-title {
+  color: #dc3545;
+}
+
+.error-401-title {
+  color: #ff9800;
+}
+
+.error-subtitle {
+  font-size: 1.1rem;
+  color: #666666;
+  margin: 0.5rem 0 2rem 0;
+  line-height: 1.6;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ============================================
+   ℹ️ INFO BOX
+   ============================================ */
+
+.error-info-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 1.25rem 1.75rem;
+  background: linear-gradient(135deg, #f0f7fc 0%, #e8f3f9 100%);
+  border: 1px solid #00b4d8;
+  border-left: 4px solid #001a33;
+  border-radius: 8px;
+  margin: 2rem 0;
+}
+
+.error-info-box .info-icon {
+  color: #001a33;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.error-info-box .info-text {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #0b2c4d;
+  font-weight: 500;
+}
+
+/* ✅ Warning Info */
+.error-info-warning {
+  background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%);
+  border-color: #dc3545;
+  border-left-color: #dc3545;
+}
+
+.error-info-warning .info-icon {
+  color: #dc3545;
+}
+
+.error-info-warning .info-text {
+  color: #721c24;
+}
+
+/* ✅ Security Info */
+.error-info-security {
+  background: linear-gradient(135deg, #fffbf0 0%, #fff0e0 100%);
+  border-color: #ffc107;
+  border-left-color: #ff9800;
+}
+
+.error-info-security .info-icon {
+  color: #ff9800;
+}
+
+.error-info-security .info-text {
+  color: #856404;
+}
+
+/* ============================================
+   🔘 ACTION BUTTONS
+   ============================================ */
+
+.error-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 2.5rem 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.85rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+/* ✅ Primary Button */
+.btn-primary-gov {
+  background: linear-gradient(135deg, #001a33 0%, #003d66 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 26, 51, 0.2);
+}
+
+.btn-primary-gov:hover {
+  background: linear-gradient(135deg, #002a4d, #004d7a);
+  box-shadow: 0 6px 16px rgba(0, 26, 51, 0.3);
+  transform: translateY(-2px);
+  text-decoration: none;
+  color: #ffffff;
+}
+
+.btn-primary-gov:active {
+  transform: translateY(0);
+}
+
+/* ✅ Secondary Button */
+.btn-secondary-gov {
+  background: transparent;
+  color: #001a33;
+  border: 2px solid #001a33;
+}
+
+.btn-secondary-gov:hover {
+  background: #001a33;
+  color: #ffffff;
+}
+
+.btn-secondary-gov:active {
+  opacity: 0.8;
+}
+
+/* ============================================
+   📞 SUPPORT
+   ============================================ */
+
+.error-support {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(0, 26, 51, 0.1);
+  font-size: 0.9rem;
+}
+
+.error-support p {
+  margin: 0.5rem 0;
+  color: #666666;
+}
+
+.error-support a {
+  color: #001a33;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.error-support a:hover {
+  color: #003d66;
+  text-decoration: underline;
+}
+
+.error-reference {
+  font-size: 0.8rem;
+  color: #999999;
+  font-family: "Courier New", monospace;
+}
+
+/* ✅ Urgent Support */
+.error-support-urgent {
+  border-top-color: rgba(220, 53, 69, 0.2);
+}
+
+.error-support-urgent a {
+  color: #dc3545;
+}
+
+.error-support-urgent a:hover {
+  color: #c71c1c;
+}
+
+/* ============================================
+   🔒 SECURITY NOTICE
+   ============================================ */
+
+.error-security-notice {
+  background: linear-gradient(135deg, #fffbf0 0%, #fff0e0 100%);
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin: 2rem 0;
+  text-align: center;
+}
+
+.error-security-notice p {
+  margin: 0.5rem 0;
+  color: #856404;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.error-security-notice p:first-child {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+/* ============================================
+   🌊 DECORATION
+   ============================================ */
+
+.error-decoration {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 200px;
+  opacity: 0.3;
+  z-index: 0;
+}
+
+.decoration-circle {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.1;
+}
+
+.circle-1 {
+  width: 300px;
+  height: 300px;
+  bottom: -100px;
+  left: -100px;
+  background: #001a33;
+}
+
+.circle-2 {
+  width: 250px;
+  height: 250px;
+  bottom: -50px;
+  right: -75px;
+  background: #003d66;
+}
+
+/* ✅ Decoration 500 */
+.error-decoration-500 .circle-1,
+.error-decoration-500 .circle-2 {
+  background: #dc3545;
+}
+
+/* ✅ Decoration 401 */
+.error-decoration-401 .circle-1,
+.error-decoration-401 .circle-2 {
+  background: #ffc107;
+}
+
+/* ============================================
+   📱 RESPONSIVE
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .error-code {
+    font-size: 90px;
+  }
+
+  .error-title {
+    font-size: 2rem;
+  }
+
+  .error-subtitle {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .error-code {
+    font-size: 70px;
+  }
+
+  .error-title {
+    font-size: 1.75rem;
+    margin: 0.75rem 0 0.5rem 0;
+  }
+
+  .error-subtitle {
+    font-size: 0.95rem;
+    margin: 0.5rem 0 1.5rem 0;
+  }
+
+  .error-info-box {
+    padding: 1rem 1.25rem;
+    font-size: 0.9rem;
+  }
+
+  .error-actions {
+    gap: 8px;
+  }
+
+  .btn {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.9rem;
+  }
+
+  .error-icon-large {
+    font-size: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .error-page {
+    padding: 1rem;
+  }
+
+  .error-code {
+    font-size: 60px;
+    letter-spacing: -1px;
+  }
+
+  .error-title {
+    font-size: 1.5rem;
+    margin: 0.5rem 0 0.25rem 0;
+  }
+
+  .error-subtitle {
+    font-size: 0.9rem;
+    margin: 0.5rem 0 1rem 0;
+  }
+
+  .error-info-box {
+    flex-direction: column;
+    padding: 0.75rem 1rem;
+    gap: 8px;
+  }
+
+  .error-info-box .info-icon {
+    font-size: 1.25rem;
+  }
+
+  .error-info-box .info-text {
+    font-size: 0.85rem;
+  }
+
+  .error-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .btn {
+    width: 100%;
+    justify-content: center;
+    padding: 0.75rem 1rem;
+  }
+
+  .error-support {
+    font-size: 0.85rem;
+  }
+
+  .error-security-notice {
+    padding: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .error-security-notice p {
+    font-size: 0.85rem;
+  }
+
+  .error-icon-large {
+    right: 20px;
+    font-size: 32px;
+  }
+}
+
+/* ============================================
+   ♿ ACCESSIBILITY
+   ============================================ */
+
+.btn:focus,
+.error-support a:focus {
+  outline: 2px solid #001a33;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,1270 @@
+   1: import 'package:flutter/material.dart';
+   2: import 'package:provider/provider.dart';
+   3: import 'package:geolocator/geolocator.dart';
+   4: import 'package:vibration/vibration.dart';
+   5: import 'package:audioplayers/audioplayers.dart';
+   6: import 'dart:convert';
+   7: import 'package:mobile_seasos/core/utils/dialog.dart';
+   8: import '../controller/emergency_controller.dart';
+   9: import 'package:mobile_seasos/features/emergency/presentation/pages/emergency_optional_details_page.dart';
+  10: import 'package:mobile_seasos/features/boat/presentation/pages/registration_form_page.dart';
+  11: import 'package:mobile_seasos/features/boat/presentation/pages/sea_access_requests_page.dart';
+  12: import 'package:mobile_seasos/services/language_service.dart';
+  13: import 'package:mobile_seasos/widget/animated_button.dart';
+  14: import 'package:mobile_seasos/features/boat/presentation/controller/boat_controller.dart';
+  15: import 'package:url_launcher/url_launcher.dart';
+  16: import 'package:mobile_seasos/features/auth/presentation/controller/auth_controller.dart';
+  17: import 'package:mobile_seasos/features/boat/data/models/owner_boat_item.dart';
+  18: import 'package:mobile_seasos/features/boat/data/services/sea_access_service.dart';
+  19: import 'package:mobile_seasos/features/emergency/data/services/owner_position_request_service.dart';
+  20: 
+  21: class HomePage extends StatefulWidget {
+  22:   final EmergencyController controller;
+  23:   final BoatController controllerBoat;
+  24: 
+  25:   const HomePage({
+  26:     super.key,
+  27:     required this.controller,
+  28:     required this.controllerBoat,
+  29:   });
+  30: 
+  31:   @override
+  32:   State<HomePage> createState() => _HomePageState();
+  33: }
+  34: 
+  35: class _HomePageState extends State<HomePage> {
+  36:   bool _isProcessing = false;
+  37:   bool _loadingBoatContext = false;
+  38:   bool _requestingSeaAccess = false;
+  39:   DateTime? _lastEmergencyCall;
+  40:   static const Duration _callCooldown = Duration(seconds: 15);
+  41:   final SeaAccessService _seaAccessService = SeaAccessService();
+  42:   final OwnerPositionRequestService _ownerPositionRequestService =
+  43:       OwnerPositionRequestService();
+  44:   List<OwnerBoatItem> _myBoats = [];
+  45:   static const List<String> _tunisianPorts = [
+  46:     'Port de Bizerte',
+  47:     'Port de Tunis - La Goulette',
+  48:     'Port de Kélibia',
+  49:     'Port de Sousse',
+  50:     'Port de Monastir',
+  51:     'Port de Mahdia',
+  52:     'Port de Sfax',
+  53:     'Port de Gabès',
+  54:     'Port de Zarzis',
+  55:     'Port de Djerba - Houmt Souk',
+  56:   ];
+  57: 
+  58:   @override
+  59:   void initState() {
+  60:     super.initState();
+  61:     WidgetsBinding.instance.addPostFrameCallback((_) async {
+  62:       await _loadBoatsContext();
+  63:       await _startOwnerPositionRequestListener();
+  64:     });
+  65:   }
+  66: 
+  67:   @override
+  68:   void dispose() {
+  69:     _ownerPositionRequestService.stop();
+  70:     super.dispose();
+  71:   }
+  72: 
+  73:   Future<void> _loadBoatsContext() async {
+  74:     final auth = context.read<AuthController>();
+  75:     final token = auth.token;
+  76:     if (token == null || token.isEmpty) return;
+  77: 
+  78:     setState(() => _loadingBoatContext = true);
+  79:     try {
+  80:       final boats = await _seaAccessService.getMyBoats(token);
+  81:       if (!mounted) return;
+  82:       setState(() {
+  83:         _myBoats = boats;
+  84:       });
+  85:     } catch (e) {
+  86:       if (!mounted) return;
+  87:       ScaffoldMessenger.of(
+  88:         context,
+  89:       ).showSnackBar(SnackBar(content: Text('Erreur chargement sortie: $e')));
+  90:     } finally {
+  91:       if (mounted) setState(() => _loadingBoatContext = false);
+  92:     }
+  93:   }
+  94: 
+  95:   Future<void> _startOwnerPositionRequestListener() async {
+  96:     final auth = context.read<AuthController>();
+  97:     final token = auth.token;
+  98:     final role = auth.user?.role.toUpperCase();
+  99:     if (token == null || token.isEmpty || role != 'OWNER') return;
+ 100: 
+ 101:     await _ownerPositionRequestService.start(
+ 102:       token: token,
+ 103:       resolver: _resolveOwnerPositionPayload,
+ 104:       onBoatStatusChanged: _handleBoatStatusChanged,
+ 105:     );
+ 106:   }
+ 107: 
+ 108:   Future<void> _handleBoatStatusChanged(OwnerBoatStatusEvent event) async {
+ 109:     if (!mounted) return;
+ 110: 
+ 111:     final statusLabel = event.isActive ? 'active' : 'desactive';
+ 112:     final boatRef =
+ 113:         (event.boatName != null && event.boatName!.trim().isNotEmpty)
+ 114:         ? event.boatName!.trim()
+ 115:         : (event.serialNumber ?? 'bateau');
+ 116:     final note = (event.note ?? '').trim();
+ 117: 
+ 118:     final message = note.isNotEmpty
+ 119:         ? 'Statut du bateau "$boatRef": $statusLabel. Action: $note'
+ 120:         : 'Statut du bateau "$boatRef" mis a jour: $statusLabel.';
+ 121: 
+ 122:     ScaffoldMessenger.of(context).showSnackBar(
+ 123:       SnackBar(
+ 124:         content: Text(message),
+ 125:         backgroundColor: event.isActive ? Colors.green : Colors.orange,
+ 126:         action: SnackBarAction(
+ 127:           label: 'Voir',
+ 128:           textColor: Colors.white,
+ 129:           onPressed: () {
+ 130:             _openBoatSituationPage();
+ 131:           },
+ 132:         ),
+ 133:       ),
+ 134:     );
+ 135: 
+ 136:     await _loadBoatsContext();
+ 137:   }
+ 138: 
+ 139:   Future<OwnerPositionPayload?> _resolveOwnerPositionPayload(
+ 140:     String? note,
+ 141:   ) async {
+ 142:     if (!await Geolocator.isLocationServiceEnabled()) {
+ 143:       debugPrint('[HomePage] Owner position request skipped: GPS disabled');
+ 144:       return null;
+ 145:     }
+ 146: 
+ 147:     var permission = await Geolocator.checkPermission();
+ 148:     if (permission == LocationPermission.denied) {
+ 149:       permission = await Geolocator.requestPermission();
+ 150:     }
+ 151: 
+ 152:     if (permission == LocationPermission.denied ||
+ 153:         permission == LocationPermission.deniedForever) {
+ 154:       debugPrint(
+ 155:         '[HomePage] Owner position request skipped: permission denied',
+ 156:       );
+ 157:       return null;
+ 158:     }
+ 159: 
+ 160:     Position position;
+ 161:     try {
+ 162:       position = await Geolocator.getCurrentPosition(
+ 163:         locationSettings: const LocationSettings(
+ 164:           accuracy: LocationAccuracy.high,
+ 165:         ),
+ 166:       ).timeout(const Duration(seconds: 12));
+ 167:     } catch (_) {
+ 168:       final last = await Geolocator.getLastKnownPosition();
+ 169:       if (last == null) {
+ 170:         debugPrint('[HomePage] Owner position request skipped: no position');
+ 171:         return null;
+ 172:       }
+ 173:       position = last;
+ 174:     }
+ 175: 
+ 176:     final safeAccuracy = position.accuracy.isFinite ? position.accuracy : null;
+ 177:     final safeSpeed = position.speed.isFinite && position.speed >= 0
+ 178:         ? position.speed
+ 179:         : null;
+ 180: 
+ 181:     if (note != null && note.trim().isNotEmpty) {
+ 182:       debugPrint('[HomePage] Owner position request note: ${note.trim()}');
+ 183:     }
+ 184: 
+ 185:     return OwnerPositionPayload(
+ 186:       latitude: position.latitude,
+ 187:       longitude: position.longitude,
+ 188:       accuracy: safeAccuracy,
+ 189:       speed: safeSpeed,
+ 190:       source: 'mobile_seasos',
+ 191:     );
+ 192:   }
+ 193: 
+ 194:   /// ✅ VÉRIFIER LES PERMISSIONS GPS
+ 195:   Future<bool> _checkGpsPermission(BuildContext context) async {
+ 196:     final lang = context.read<LanguageService>();
+ 197: 
+ 198:     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+ 199: 
+ 200:     if (!serviceEnabled) {
+ 201:       await showAlert(
+ 202:         context,
+ 203:         lang.get('gps_desactive'),
+ 204:         lang.get('veuillez_activer_gps'),
+ 205:       );
+ 206: 
+ 207:       await Future.delayed(const Duration(milliseconds: 800));
+ 208:       serviceEnabled = await Geolocator.isLocationServiceEnabled();
+ 209:       if (!serviceEnabled) return false;
+ 210:     }
+ 211: 
+ 212:     LocationPermission permission = await Geolocator.checkPermission();
+ 213: 
+ 214:     if (permission == LocationPermission.denied) {
+ 215:       permission = await Geolocator.requestPermission();
+ 216:     }
+ 217: 
+ 218:     if (permission == LocationPermission.denied ||
+ 219:         permission == LocationPermission.deniedForever) {
+ 220:       await showAlert(
+ 221:         context,
+ 222:         lang.get('permission_refusee'),
+ 223:         lang.get('localisation_obligatoire'),
+ 224:       );
+ 225:       return false;
+ 226:     }
+ 227: 
+ 228:     return true;
+ 229:   }
+ 230: 
+ 231:   void _playEmergencyFeedback() async {
+ 232:     try {
+ 233:       if (await Vibration.hasVibrator()) {
+ 234:         Vibration.vibrate(duration: 500, amplitude: 120);
+ 235:       }
+ 236: 
+ 237:       try {
+ 238:         final player = AudioPlayer();
+ 239:         await player.play(AssetSource('sound/alert.mp3'));
+ 240:       } catch (e) {
+ 241:         debugPrint('⚠️ Erreur audio: $e');
+ 242:       }
+ 243:     } catch (e) {
+ 244:       debugPrint('❌ Erreur vibration: $e');
+ 245:     }
+ 246:   }
+ 247: 
+ 248:   String? _normalizeUserPhone(String? rawPhone) {
+ 249:     final digits = (rawPhone ?? '').replaceAll(RegExp(r'\D'), '');
+ 250:     if (digits.length >= 8) {
+ 251:       return digits.substring(digits.length - 8);
+ 252:     }
+ 253:     return null;
+ 254:   }
+ 255: 
+ 256:   String _extractEmergencyId(String value) {
+ 257:     final trimmed = value.trim();
+ 258:     if (!trimmed.startsWith('{')) return trimmed;
+ 259: 
+ 260:     try {
+ 261:       final parsed = jsonDecode(trimmed);
+ 262:       if (parsed is Map<String, dynamic>) {
+ 263:         final id = parsed['_id'] ?? parsed['id'] ?? parsed['urgenceId'];
+ 264:         if (id != null) return id.toString();
+ 265:       }
+ 266:     } catch (_) {
+ 267:       // Keep raw value when server doesn't return JSON.
+ 268:     }
+ 269:     return trimmed;
+ 270:   }
+ 271: 
+ 272:   Future<bool> _confirmEmergencyCreation(
+ 273:     BuildContext context, {
+ 274:     required String phone,
+ 275:   }) async {
+ 276:     final confirmed = await showDialog<bool>(
+ 277:       context: context,
+ 278:       builder: (ctx) => AlertDialog(
+ 279:         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+ 280:         title: const Text('Confirmation'),
+ 281:         content: Text(
+ 282:           'Voulez-vous envoyer maintenant une alerte d urgence maritime ?\n\nContact: +216 $phone',
+ 283:         ),
+ 284:         actions: [
+ 285:           TextButton(
+ 286:             onPressed: () => Navigator.pop(ctx, false),
+ 287:             child: const Text('Annuler'),
+ 288:           ),
+ 289:           ElevatedButton(
+ 290:             onPressed: () => Navigator.pop(ctx, true),
+ 291:             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+ 292:             child: const Text(
+ 293:               'Confirmer',
+ 294:               style: TextStyle(color: Colors.white),
+ 295:             ),
+ 296:           ),
+ 297:         ],
+ 298:       ),
+ 299:     );
+ 300: 
+ 301:     return confirmed == true;
+ 302:   }
+ 303: 
+ 304:   /// 🚨 ALERTE D'URGENCE
+ 305:   Future<void> handleHelp(BuildContext context) async {
+ 306:     if (_isProcessing) return;
+ 307:     final auth = context.read<AuthController>();
+ 308:     final userPhone = _normalizeUserPhone(auth.user?.phone);
+ 309:     if (userPhone == null) {
+ 310:       ScaffoldMessenger.of(context).showSnackBar(
+ 311:         const SnackBar(
+ 312:           content: Text('Numero de telephone utilisateur introuvable.'),
+ 313:           backgroundColor: Colors.red,
+ 314:         ),
+ 315:       );
+ 316:       return;
+ 317:     }
+ 318: 
+ 319:     final confirmed = await _confirmEmergencyCreation(
+ 320:       context,
+ 321:       phone: userPhone,
+ 322:     );
+ 323:     if (!confirmed) return;
+ 324: 
+ 325:     setState(() => _isProcessing = true);
+ 326: 
+ 327:     try {
+ 328:       final gpsOk = await _checkGpsPermission(context);
+ 329:       if (!gpsOk) return;
+ 330: 
+ 331:       _playEmergencyFeedback();
+ 332: 
+ 333:       final rawId = await widget.controller.trigger(
+ 334:         phone: userPhone,
+ 335:         type: 'OTHER',
+ 336:       );
+ 337:       final urgencyId = _extractEmergencyId(rawId);
+ 338: 
+ 339:       if (!mounted) return;
+ 340:       await Navigator.push(
+ 341:         context,
+ 342:         MaterialPageRoute(
+ 343:           builder: (_) => EmergencyOptionalDetailsPage(
+ 344:             urgencyId: urgencyId,
+ 345:             controller: context.read<EmergencyController>(),
+ 346:           ),
+ 347:         ),
+ 348:       );
+ 349:     } catch (e) {
+ 350:       if (!mounted) return;
+ 351:       ScaffoldMessenger.of(context).showSnackBar(
+ 352:         SnackBar(
+ 353:           content: Text('Echec envoi urgence: $e'),
+ 354:           backgroundColor: Colors.red,
+ 355:         ),
+ 356:       );
+ 357:     } finally {
+ 358:       if (mounted) {
+ 359:         setState(() => _isProcessing = false);
+ 360:       }
+ 361:     }
+ 362:   }
+ 363: 
+ 364:   /// 📞 CONFIRMATION APPEL 193
+ 365:   Future<void> _confirmCall193(BuildContext context) async {
+ 366:     final lang = context.read<LanguageService>();
+ 367: 
+ 368:     final confirmed = await showDialog<bool>(
+ 369:       context: context,
+ 370:       barrierDismissible: false,
+ 371:       builder: (_) => AlertDialog(
+ 372:         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+ 373:         contentPadding: const EdgeInsets.all(24),
+ 374:         content: Column(
+ 375:           mainAxisSize: MainAxisSize.min,
+ 376:           children: [
+ 377:             Container(
+ 378:               width: 60,
+ 379:               height: 60,
+ 380:               decoration: BoxDecoration(
+ 381:                 color: Colors.red.withOpacity(0.1),
+ 382:                 shape: BoxShape.circle,
+ 383:               ),
+ 384:               child: const Icon(Icons.phone, color: Colors.red, size: 32),
+ 385:             ),
+ 386:             const SizedBox(height: 16),
+ 387:             Text(
+ 388:               '194',
+ 389:               style: const TextStyle(
+ 390:                 fontSize: 28,
+ 391:                 fontWeight: FontWeight.bold,
+ 392:                 color: Colors.black87,
+ 393:               ),
+ 394:             ),
+ 395:             const SizedBox(height: 8),
+ 396:             Text(
+ 397:               lang.get('urgence_maritime_service') ??
+ 398:                   'Service d\'Urgence Maritime',
+ 399:               style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+ 400:             ),
+ 401:             const SizedBox(height: 20),
+ 402:             Text(
+ 403:               lang.get('confirmation_appel_193') ??
+ 404:                   'Êtes-vous sûr de vouloir appeler ?',
+ 405:               textAlign: TextAlign.center,
+ 406:               style: const TextStyle(
+ 407:                 fontSize: 15,
+ 408:                 height: 1.5,
+ 409:                 color: Colors.black87,
+ 410:               ),
+ 411:             ),
+ 412:           ],
+ 413:         ),
+ 414:         actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+ 415:         actions: [
+ 416:           TextButton(
+ 417:             onPressed: () => Navigator.pop(context, false),
+ 418:             child: Text(
+ 419:               lang.get('annuler') ?? 'Annuler',
+ 420:               style: TextStyle(
+ 421:                 fontSize: 15,
+ 422:                 color: Colors.grey[600],
+ 423:                 fontWeight: FontWeight.w600,
+ 424:               ),
+ 425:             ),
+ 426:           ),
+ 427:           ElevatedButton(
+ 428:             style: ElevatedButton.styleFrom(
+ 429:               backgroundColor: Colors.red,
+ 430:               elevation: 0,
+ 431:               shape: RoundedRectangleBorder(
+ 432:                 borderRadius: BorderRadius.circular(8),
+ 433:               ),
+ 434:             ),
+ 435:             onPressed: () => Navigator.pop(context, true),
+ 436:             child: Text(
+ 437:               lang.get('appeler') ?? 'Appeler',
+ 438:               style: const TextStyle(
+ 439:                 color: Colors.white,
+ 440:                 fontWeight: FontWeight.w600,
+ 441:                 fontSize: 15,
+ 442:               ),
+ 443:             ),
+ 444:           ),
+ 445:         ],
+ 446:       ),
+ 447:     );
+ 448: 
+ 449:     if (confirmed == true) {
+ 450:       await _secureCall193(context);
+ 451:     }
+ 452:   }
+ 453: 
+ 454:   /// 📞 APPEL 193
+ 455:   Future<void> _secureCall193(BuildContext context) async {
+ 456:     final lang = context.read<LanguageService>();
+ 457: 
+ 458:     if (_isProcessing) return;
+ 459: 
+ 460:     if (_lastEmergencyCall != null) {
+ 461:       final diff = DateTime.now().difference(_lastEmergencyCall!);
+ 462:       if (diff < _callCooldown) {
+ 463:         ScaffoldMessenger.of(context).showSnackBar(
+ 464:           SnackBar(
+ 465:             content: Text(
+ 466:               lang.get('appel_deja_effectue') ?? 'Appel déjà effectué',
+ 467:             ),
+ 468:             backgroundColor: Colors.orange,
+ 469:             duration: const Duration(seconds: 2),
+ 470:           ),
+ 471:         );
+ 472:         return;
+ 473:       }
+ 474:     }
+ 475: 
+ 476:     setState(() => _isProcessing = true);
+ 477: 
+ 478:     try {
+ 479:       _playEmergencyFeedback();
+ 480: 
+ 481:       final Uri phoneUri = Uri(scheme: 'tel', path: '194');
+ 482: 
+ 483:       if (await canLaunchUrl(phoneUri)) {
+ 484:         _lastEmergencyCall = DateTime.now();
+ 485:         debugPrint('📞 AUDIT | CALL_194  | ${DateTime.now()}');
+ 486: 
+ 487:         await launchUrl(phoneUri, mode: LaunchMode.externalApplication);
+ 488:       } else {
+ 489:         throw Exception('Dialer indisponible');
+ 490:       }
+ 491:     } catch (e) {
+ 492:       if (mounted) {
+ 493:         ScaffoldMessenger.of(context).showSnackBar(
+ 494:           SnackBar(
+ 495:             content: Text('${lang.get('erreur_appel') ?? 'Erreur'} : $e'),
+ 496:             backgroundColor: Colors.red,
+ 497:           ),
+ 498:         );
+ 499:       }
+ 500:     } finally {
+ 501:       if (mounted) {
+ 502:         setState(() => _isProcessing = false);
+ 503:       }
+ 504:     }
+ 505:   }
+ 506: 
+ 507:   /// 🚤 VERS ENREGISTREMENT BATEAU
+ 508:   Future<void> moveToForm(BuildContext context) async {
+ 509:     await Navigator.push(
+ 510:       context,
+ 511:       MaterialPageRoute(
+ 512:         builder: (_) => RegistrationFormPage(controller: widget.controllerBoat),
+ 513:       ),
+ 514:     );
+ 515:   }
+ 516: 
+ 517:   Future<void> _openSeaAccessDialog(BuildContext context) async {
+ 518:     final auth = context.read<AuthController>();
+ 519:     final token = auth.token;
+ 520:     if (token == null || token.isEmpty) {
+ 521:       ScaffoldMessenger.of(context).showSnackBar(
+ 522:         const SnackBar(content: Text('Session invalide, reconnectez-vous.')),
+ 523:       );
+ 524:       return;
+ 525:     }
+ 526: 
+ 527:     if (_myBoats.isEmpty) {
+ 528:       ScaffoldMessenger.of(context).showSnackBar(
+ 529:         const SnackBar(content: Text('Aucun bateau trouve pour ce compte.')),
+ 530:       );
+ 531:       return;
+ 532:     }
+ 533: 
+ 534:     String selectedBoatId = _myBoats.first.id;
+ 535:     String selectedPort = _tunisianPorts.first;
+ 536:     DateTime? selectedDepartureDateTime;
+ 537:     final noteCtrl = TextEditingController();
+ 538:     final passengersCtrl = TextEditingController();
+ 539:     final daysCtrl = TextEditingController();
+ 540:     final formKey = GlobalKey<FormState>();
+ 541: 
+ 542:     final confirmed = await showDialog<bool>(
+ 543:       context: context,
+ 544:       builder: (dialogContext) {
+ 545:         return StatefulBuilder(
+ 546:           builder: (context, setDialogState) {
+ 547:             return AlertDialog(
+ 548:               title: const Text('Demander acces a la mer'),
+ 549:               content: Form(
+ 550:                 key: formKey,
+ 551:                 child: SingleChildScrollView(
+ 552:                   child: Column(
+ 553:                     mainAxisSize: MainAxisSize.min,
+ 554:                     children: [
+ 555:                       DropdownButtonFormField<String>(
+ 556:                         value: selectedBoatId,
+ 557:                         decoration: const InputDecoration(labelText: 'Bateau'),
+ 558:                         items: _myBoats
+ 559:                             .map(
+ 560:                               (b) => DropdownMenuItem(
+ 561:                                 value: b.id,
+ 562:                                 child: Text(
+ 563:                                   '${b.name} (${b.serialNumber}) - ${b.seaAccessStatus}',
+ 564:                                 ),
+ 565:                               ),
+ 566:                             )
+ 567:                             .toList(),
+ 568:                         onChanged: (value) {
+ 569:                           if (value == null) return;
+ 570:                           setDialogState(() => selectedBoatId = value);
+ 571:                         },
+ 572:                       ),
+ 573:                       const SizedBox(height: 10),
+ 574:                       DropdownButtonFormField<String>(
+ 575:                         value: selectedPort,
+ 576:                         decoration: const InputDecoration(
+ 577:                           labelText: 'Port de depart',
+ 578:                         ),
+ 579:                         items: _tunisianPorts
+ 580:                             .map(
+ 581:                               (p) => DropdownMenuItem(value: p, child: Text(p)),
+ 582:                             )
+ 583:                             .toList(),
+ 584:                         onChanged: (value) {
+ 585:                           if (value == null) return;
+ 586:                           setDialogState(() => selectedPort = value);
+ 587:                         },
+ 588:                       ),
+ 589:                       const SizedBox(height: 10),
+ 590:                       TextFormField(
+ 591:                         readOnly: true,
+ 592:                         decoration: InputDecoration(
+ 593:                           labelText: 'Heure de depart',
+ 594:                           hintText: selectedDepartureDateTime == null
+ 595:                               ? 'Choisir date et heure'
+ 596:                               : selectedDepartureDateTime?.toLocal().toString(),
+ 597:                         ),
+ 598:                         validator: (_) => selectedDepartureDateTime == null
+ 599:                             ? 'Heure de depart requise'
+ 600:                             : null,
+ 601:                         onTap: () async {
+ 602:                           final now = DateTime.now();
+ 603:                           final date = await showDatePicker(
+ 604:                             context: context,
+ 605:                             initialDate: now,
+ 606:                             firstDate: now.subtract(const Duration(days: 1)),
+ 607:                             lastDate: now.add(const Duration(days: 365)),
+ 608:                           );
+ 609:                           if (date == null) return;
+ 610:                           final time = await showTimePicker(
+ 611:                             context: context,
+ 612:                             initialTime: TimeOfDay.fromDateTime(now),
+ 613:                           );
+ 614:                           if (time == null) return;
+ 615:                           setDialogState(() {
+ 616:                             selectedDepartureDateTime = DateTime(
+ 617:                               date.year,
+ 618:                               date.month,
+ 619:                               date.day,
+ 620:                               time.hour,
+ 621:                               time.minute,
+ 622:                             );
+ 623:                           });
+ 624:                         },
+ 625:                       ),
+ 626:                       const SizedBox(height: 10),
+ 627:                       TextFormField(
+ 628:                         controller: passengersCtrl,
+ 629:                         keyboardType: TextInputType.number,
+ 630:                         decoration: const InputDecoration(
+ 631:                           labelText: 'Nombre de personnes',
+ 632:                         ),
+ 633:                         validator: (v) {
+ 634:                           final n = int.tryParse((v ?? '').trim());
+ 635:                           if (n == null || n < 0) return 'Valeur invalide';
+ 636:                           return null;
+ 637:                         },
+ 638:                       ),
+ 639:                       const SizedBox(height: 10),
+ 640:                       TextFormField(
+ 641:                         controller: daysCtrl,
+ 642:                         keyboardType: TextInputType.number,
+ 643:                         decoration: const InputDecoration(
+ 644:                           labelText: 'Nombre de jours estime',
+ 645:                         ),
+ 646:                         validator: (v) {
+ 647:                           final n = int.tryParse((v ?? '').trim());
+ 648:                           if (n == null || n <= 0) return 'Valeur invalide';
+ 649:                           return null;
+ 650:                         },
+ 651:                       ),
+ 652:                       const SizedBox(height: 10),
+ 653:                       TextField(
+ 654:                         controller: noteCtrl,
+ 655:                         decoration: const InputDecoration(
+ 656:                           labelText: 'Note (optionnel)',
+ 657:                           hintText: 'Demande d acces a la mer',
+ 658:                         ),
+ 659:                         maxLines: 2,
+ 660:                       ),
+ 661:                     ],
+ 662:                   ),
+ 663:                 ),
+ 664:               ),
+ 665:               actions: [
+ 666:                 TextButton(
+ 667:                   onPressed: () => Navigator.pop(dialogContext, false),
+ 668:                   child: const Text('Annuler'),
+ 669:                 ),
+ 670:                 ElevatedButton(
+ 671:                   onPressed: () {
+ 672:                     if (!formKey.currentState!.validate()) return;
+ 673:                     Navigator.pop(dialogContext, true);
+ 674:                   },
+ 675:                   child: const Text('Envoyer'),
+ 676:                 ),
+ 677:               ],
+ 678:             );
+ 679:           },
+ 680:         );
+ 681:       },
+ 682:     );
+ 683: 
+ 684:     if (confirmed != true) return;
+ 685: 
+ 686:     setState(() => _requestingSeaAccess = true);
+ 687:     try {
+ 688:       await _seaAccessService.requestSeaAccess(
+ 689:         token: token,
+ 690:         boatId: selectedBoatId,
+ 691:         departurePort: selectedPort,
+ 692:         departureTime: selectedDepartureDateTime!,
+ 693:         passengerCount: int.parse(passengersCtrl.text.trim()),
+ 694:         estimatedDaysAtSea: int.parse(daysCtrl.text.trim()),
+ 695:         note: noteCtrl.text.trim(),
+ 696:       );
+ 697:       if (!mounted) return;
+ 698:       ScaffoldMessenger.of(context).showSnackBar(
+ 699:         const SnackBar(content: Text('Demande envoyee a la police maritime.')),
+ 700:       );
+ 701:       await _loadBoatsContext();
+ 702:     } catch (e) {
+ 703:       if (!mounted) return;
+ 704:       ScaffoldMessenger.of(
+ 705:         context,
+ 706:       ).showSnackBar(SnackBar(content: Text('Echec demande acces mer: $e')));
+ 707:     } finally {
+ 708:       if (mounted) setState(() => _requestingSeaAccess = false);
+ 709:       noteCtrl.dispose();
+ 710:       passengersCtrl.dispose();
+ 711:       daysCtrl.dispose();
+ 712:     }
+ 713:   }
+ 714: 
+ 715:   List<OwnerBoatItem> get _approvedBoats => _myBoats
+ 716:       .where((b) => b.seaAccessStatus.toUpperCase() == 'APPROVED')
+ 717:       .toList();
+ 718:   List<OwnerBoatItem> get _inactiveBoats =>
+ 719:       _myBoats.where((b) => !b.isActive).toList();
+ 720:   List<OwnerBoatItem> get _rejectedBoats => _myBoats
+ 721:       .where((b) => b.seaAccessStatus.toUpperCase() == 'REJECTED')
+ 722:       .toList();
+ 723:   int get _boatsToFixCount => _inactiveBoats.length + _rejectedBoats.length;
+ 724: 
+ 725:   Future<void> _openBoatSituationPage() async {
+ 726:     await Navigator.push(
+ 727:       context,
+ 728:       MaterialPageRoute(builder: (_) => const SeaAccessRequestsPage()),
+ 729:     );
+ 730:     if (!mounted) return;
+ 731:     await _loadBoatsContext();
+ 732:   }
+ 733: 
+ 734:   Future<void> _openGeneratePermitDialog(BuildContext context) async {
+ 735:     final auth = context.read<AuthController>();
+ 736:     final token = auth.token;
+ 737:     if (token == null || token.isEmpty) {
+ 738:       ScaffoldMessenger.of(context).showSnackBar(
+ 739:         const SnackBar(content: Text('Session invalide, reconnectez-vous.')),
+ 740:       );
+ 741:       return;
+ 742:     }
+ 743: 
+ 744:     if (_approvedBoats.isEmpty) {
+ 745:       ScaffoldMessenger.of(context).showSnackBar(
+ 746:         const SnackBar(content: Text('Aucun bateau avec acces approuve.')),
+ 747:       );
+ 748:       return;
+ 749:     }
+ 750: 
+ 751:     String selectedBoatId = _approvedBoats.first.id;
+ 752:     final confirmed = await showDialog<bool>(
+ 753:       context: context,
+ 754:       builder: (ctx) => StatefulBuilder(
+ 755:         builder: (context, setDialogState) => AlertDialog(
+ 756:           title: const Text('Generer autorisation PDF'),
+ 757:           content: DropdownButtonFormField<String>(
+ 758:             value: selectedBoatId,
+ 759:             decoration: const InputDecoration(labelText: 'Bateau approuve'),
+ 760:             items: _approvedBoats
+ 761:                 .map(
+ 762:                   (b) => DropdownMenuItem(
+ 763:                     value: b.id,
+ 764:                     child: Text('${b.name} (${b.serialNumber})'),
+ 765:                   ),
+ 766:                 )
+ 767:                 .toList(),
+ 768:             onChanged: (value) {
+ 769:               if (value == null) return;
+ 770:               setDialogState(() => selectedBoatId = value);
+ 771:             },
+ 772:           ),
+ 773:           actions: [
+ 774:             TextButton(
+ 775:               onPressed: () => Navigator.pop(ctx, false),
+ 776:               child: const Text('Annuler'),
+ 777:             ),
+ 778:             ElevatedButton(
+ 779:               onPressed: () => Navigator.pop(ctx, true),
+ 780:               child: const Text('Generer'),
+ 781:             ),
+ 782:           ],
+ 783:         ),
+ 784:       ),
+ 785:     );
+ 786: 
+ 787:     if (confirmed != true) return;
+ 788:     setState(() => _requestingSeaAccess = true);
+ 789:     try {
+ 790:       await _seaAccessService.generateSeaAccessPermitPdf(
+ 791:         token: token,
+ 792:         boatId: selectedBoatId,
+ 793:       );
+ 794:       if (!mounted) return;
+ 795:       ScaffoldMessenger.of(context).showSnackBar(
+ 796:         const SnackBar(content: Text('PDF d autorisation genere avec succes.')),
+ 797:       );
+ 798:       await _loadBoatsContext();
+ 799:     } catch (e) {
+ 800:       if (!mounted) return;
+ 801:       ScaffoldMessenger.of(
+ 802:         context,
+ 803:       ).showSnackBar(SnackBar(content: Text('Echec generation PDF: $e')));
+ 804:     } finally {
+ 805:       if (mounted) setState(() => _requestingSeaAccess = false);
+ 806:     }
+ 807:   }
+ 808: 
+ 809:   String _getLanguageFlag(Language language) {
+ 810:     return language == Language.french ? '🇫🇷' : '🇹🇳';
+ 811:   }
+ 812: 
+ 813:   String _getLanguageCode(Language language) {
+ 814:     return language == Language.french ? 'FR' : 'AR';
+ 815:   }
+ 816: 
+ 817:   Widget _buildBoatSituationSummary() {
+ 818:     final activeCount = _myBoats.where((b) => b.isActive).length;
+ 819:     final pendingCount = _myBoats
+ 820:         .where((b) => b.seaAccessStatus.toUpperCase() == 'PENDING')
+ 821:         .length;
+ 822:     final rejectedCount = _rejectedBoats.length;
+ 823:     final totalCount = _myBoats.length;
+ 824: 
+ 825:     final statusColor = _boatsToFixCount > 0
+ 826:         ? Colors.orangeAccent
+ 827:         : Colors.lightGreenAccent;
+ 828:     final statusLabel = _boatsToFixCount > 0
+ 829:         ? 'Situation a regler: $_boatsToFixCount bateau(x)'
+ 830:         : 'Situation stable: aucun blocage critique';
+ 831: 
+ 832:     return Container(
+ 833:       width: double.infinity,
+ 834:       padding: const EdgeInsets.all(12),
+ 835:       decoration: BoxDecoration(
+ 836:         color: Colors.white.withOpacity(0.08),
+ 837:         borderRadius: BorderRadius.circular(12),
+ 838:         border: Border.all(color: Colors.white.withOpacity(0.25)),
+ 839:       ),
+ 840:       child: Column(
+ 841:         crossAxisAlignment: CrossAxisAlignment.start,
+ 842:         children: [
+ 843:           Text(
+ 844:             statusLabel,
+ 845:             style: TextStyle(
+ 846:               color: statusColor,
+ 847:               fontWeight: FontWeight.w700,
+ 848:               fontSize: 13,
+ 849:             ),
+ 850:           ),
+ 851:           const SizedBox(height: 6),
+ 852:           Text(
+ 853:             'Total: $totalCount | Actifs: $activeCount | En attente: $pendingCount | Rejetes: $rejectedCount',
+ 854:             style: TextStyle(
+ 855:               color: Colors.white.withOpacity(0.88),
+ 856:               fontSize: 12,
+ 857:             ),
+ 858:           ),
+ 859:         ],
+ 860:       ),
+ 861:     );
+ 862:   }
+ 863: 
+ 864:   @override
+ 865:   Widget build(BuildContext context) {
+ 866:     final isDark = Theme.of(context).brightness == Brightness.dark;
+ 867:     final lang = context.watch<LanguageService>();
+ 868:     final auth = context.watch<AuthController>();
+ 869:     final user = auth.user;
+ 870:     final userName = (user?.fullname ?? '').trim();
+ 871:     final welcomeLabel = lang.isArabic ? 'مرحبا' : 'Bienvenue';
+ 872: 
+ 873:     return Scaffold(
+ 874:       appBar: AppBar(
+ 875:         title: Text(
+ 876:           lang.get('langue') ?? 'Langue',
+ 877:           style: const TextStyle(
+ 878:             color: Colors.black87,
+ 879:             fontWeight: FontWeight.bold,
+ 880:             fontSize: 16,
+ 881:           ),
+ 882:         ),
+ 883:         backgroundColor: Colors.white,
+ 884:         elevation: 1,
+ 885:         actions: [
+ 886:           Padding(
+ 887:             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+ 888:             child: _buildLanguageSelector(context, lang),
+ 889:           ),
+ 890:           IconButton(
+ 891:             tooltip: 'Logout',
+ 892:             onPressed: () {
+ 893:               _ownerPositionRequestService.stop();
+ 894:               context.read<AuthController>().logout();
+ 895:             },
+ 896:             icon: const Icon(Icons.logout),
+ 897:           ),
+ 898:         ],
+ 899:       ),
+ 900:       body: Stack(
+ 901:         children: [
+ 902:           // 🎨 GRADIENT BACKGROUND
+ 903:           Positioned.fill(
+ 904:             child: Container(
+ 905:               decoration: BoxDecoration(
+ 906:                 gradient: LinearGradient(
+ 907:                   colors: isDark
+ 908:                       ? const [Color(0xFF0D1B2A), Color(0xFF1B263B)]
+ 909:                       : const [Color(0xFF56CCF2), Color(0xFF1C3D5A)],
+ 910:                   begin: Alignment.topLeft,
+ 911:                   end: Alignment.bottomRight,
+ 912:                 ),
+ 913:               ),
+ 914:             ),
+ 915:           ),
+ 916: 
+ 917:           // CONTENU
+ 918:           Center(
+ 919:             child: SingleChildScrollView(
+ 920:               child: Column(
+ 921:                 mainAxisSize: MainAxisSize.min,
+ 922:                 children: [
+ 923:                   // 🏠 LOGO
+ 924:                   Hero(
+ 925:                     tag: 'logo',
+ 926:                     child: Image.asset(
+ 927:                       'assets/logo.png',
+ 928:                       width: 140,
+ 929:                       semanticLabel: 'SeaSOS Logo',
+ 930:                     ),
+ 931:                   ),
+ 932:                   const SizedBox(height: 40),
+ 933:                   Padding(
+ 934:                     padding: const EdgeInsets.symmetric(horizontal: 20),
+ 935:                     child: _buildWelcomeCard(
+ 936:                       welcomeLabel: welcomeLabel,
+ 937:                       userName: userName.isEmpty ? 'Utilisateur' : userName,
+ 938:                       cin: user?.identityNumber,
+ 939:                       phone: _normalizeUserPhone(user?.phone),
+ 940:                     ),
+ 941:                   ),
+ 942:                   const SizedBox(height: 16),
+ 943: 
+ 944:                   // ============================================
+ 945:                   // 🎯 BOUTONS PRINCIPAUX
+ 946:                   // ============================================
+ 947:                   Padding(
+ 948:                     padding: const EdgeInsets.symmetric(horizontal: 20),
+ 949:                     child: Column(
+ 950:                       children: [
+ 951:                         // 🚨 ALERTE URGENCE - prioritaire
+ 952:                         AnimatedButton(
+ 953:                           text: lang.get('alerte_urgence') ?? 'Alerte Urgence',
+ 954:                           icon: Icons.warning,
+ 955:                           color: Colors.red,
+ 956:                           isUrgency: true,
+ 957:                           enabled: !_isProcessing,
+ 958:                           onTap: _isProcessing
+ 959:                               ? null
+ 960:                               : () => handleHelp(context),
+ 961:                         ),
+ 962:                         const SizedBox(height: 12),
+ 963: 
+ 964:                         // 📞 Appel direct
+ 965:                         _build193Button(context, lang),
+ 966:                         const SizedBox(height: 20),
+ 967: 
+ 968:                         _buildSectionTitle('Mes actions bateau'),
+ 969:                         const SizedBox(height: 10),
+ 970:                         AnimatedButton(
+ 971:                           text: 'Mes bateaux & situation',
+ 972:                           icon: Icons.directions_boat_filled,
+ 973:                           color: Colors.orange,
+ 974:                           enabled:
+ 975:                               !_requestingSeaAccess && !_loadingBoatContext,
+ 976:                           onTap: _openBoatSituationPage,
+ 977:                         ),
+ 978:                         const SizedBox(height: 10),
+ 979:                         _buildBoatSituationSummary(),
+ 980:                         const SizedBox(height: 16),
+ 981:                         if (_approvedBoats.isNotEmpty) ...[
+ 982:                           AnimatedButton(
+ 983:                             text: lang.get('generate_permit_pdf'),
+ 984:                             icon: Icons.picture_as_pdf,
+ 985:                             color: Colors.teal,
+ 986:                             enabled:
+ 987:                                 !_requestingSeaAccess && !_loadingBoatContext,
+ 988:                             onTap: () => _openGeneratePermitDialog(context),
+ 989:                           ),
+ 990:                           const SizedBox(height: 16),
+ 991:                         ],
+ 992: 
+ 993:                         // 🚤 ENREGISTREMENT BATEAU
+ 994:                         AnimatedButton(
+ 995:                           text: lang.get('register_boat_cta'),
+ 996:                           icon: Icons.directions_boat,
+ 997:                           color: Colors.lightBlueAccent,
+ 998:                           onTap: () => moveToForm(context),
+ 999:                         ),
+1000:                       ],
+1001:                     ),
+1002:                   ),
+1003: 
+1004:                   const SizedBox(height: 50),
+1005: 
+1006:                   //  INFO BOX
+1007:                   Padding(
+1008:                     padding: const EdgeInsets.symmetric(horizontal: 20),
+1009:                     child: Container(
+1010:                       padding: const EdgeInsets.all(14),
+1011:                       decoration: BoxDecoration(
+1012:                         color: Colors.white.withOpacity(0.08),
+1013:                         borderRadius: BorderRadius.circular(10),
+1014:                         border: Border.all(
+1015:                           color: Colors.white.withOpacity(0.2),
+1016:                           width: 1,
+1017:                         ),
+1018:                       ),
+1019:                       child: Column(
+1020:                         children: [
+1021:                           Icon(Icons.shield, color: Colors.white, size: 24),
+1022:                           const SizedBox(height: 8),
+1023:                           Text(
+1024:                             'SeaSOS v1.0',
+1025:                             style: TextStyle(
+1026:                               color: Colors.white,
+1027:                               fontSize: 13,
+1028:                               fontWeight: FontWeight.w600,
+1029:                             ),
+1030:                           ),
+1031:                           const SizedBox(height: 2),
+1032:                           Text(
+1033:                             lang.get('systeme_alerte') ??
+1034:                                 'Ministère de l\'Intérieur',
+1035:                             style: TextStyle(
+1036:                               color: Colors.white.withOpacity(0.7),
+1037:                               fontSize: 11,
+1038:                             ),
+1039:                           ),
+1040:                         ],
+1041:                       ),
+1042:                     ),
+1043:                   ),
+1044:                 ],
+1045:               ),
+1046:             ),
+1047:           ),
+1048:         ],
+1049:       ),
+1050:     );
+1051:   }
+1052: 
+1053:   Widget _buildWelcomeCard({
+1054:     required String welcomeLabel,
+1055:     required String userName,
+1056:     String? cin,
+1057:     String? phone,
+1058:   }) {
+1059:     return Container(
+1060:       width: double.infinity,
+1061:       padding: const EdgeInsets.all(14),
+1062:       decoration: BoxDecoration(
+1063:         color: Colors.white.withOpacity(0.12),
+1064:         borderRadius: BorderRadius.circular(14),
+1065:         border: Border.all(color: Colors.white.withOpacity(0.25), width: 1),
+1066:       ),
+1067:       child: Column(
+1068:         crossAxisAlignment: CrossAxisAlignment.start,
+1069:         children: [
+1070:           Text(
+1071:             '$welcomeLabel,',
+1072:             style: TextStyle(
+1073:               color: Colors.white.withOpacity(0.85),
+1074:               fontSize: 12,
+1075:               fontWeight: FontWeight.w500,
+1076:             ),
+1077:           ),
+1078:           const SizedBox(height: 4),
+1079:           Text(
+1080:             userName,
+1081:             style: const TextStyle(
+1082:               color: Colors.white,
+1083:               fontSize: 20,
+1084:               fontWeight: FontWeight.w700,
+1085:             ),
+1086:           ),
+1087:           const SizedBox(height: 8),
+1088:           Wrap(
+1089:             spacing: 8,
+1090:             runSpacing: 8,
+1091:             children: [
+1092:               if (cin != null && cin.trim().isNotEmpty)
+1093:                 _buildIdentityChip(
+1094:                   icon: Icons.badge_outlined,
+1095:                   text: 'CIN: $cin',
+1096:                 ),
+1097:               if (phone != null && phone.trim().isNotEmpty)
+1098:                 _buildIdentityChip(
+1099:                   icon: Icons.phone_outlined,
+1100:                   text: '+216 $phone',
+1101:                 ),
+1102:             ],
+1103:           ),
+1104:         ],
+1105:       ),
+1106:     );
+1107:   }
+1108: 
+1109:   Widget _buildIdentityChip({required IconData icon, required String text}) {
+1110:     return Container(
+1111:       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+1112:       decoration: BoxDecoration(
+1113:         color: Colors.white.withOpacity(0.14),
+1114:         borderRadius: BorderRadius.circular(30),
+1115:       ),
+1116:       child: Row(
+1117:         mainAxisSize: MainAxisSize.min,
+1118:         children: [
+1119:           Icon(icon, size: 14, color: Colors.white),
+1120:           const SizedBox(width: 6),
+1121:           Text(
+1122:             text,
+1123:             style: const TextStyle(
+1124:               color: Colors.white,
+1125:               fontSize: 12,
+1126:               fontWeight: FontWeight.w600,
+1127:             ),
+1128:           ),
+1129:         ],
+1130:       ),
+1131:     );
+1132:   }
+1133: 
+1134:   Widget _buildSectionTitle(String title) {
+1135:     return Align(
+1136:       alignment: Alignment.centerLeft,
+1137:       child: Text(
+1138:         title,
+1139:         style: const TextStyle(
+1140:           color: Colors.white,
+1141:           fontSize: 14,
+1142:           fontWeight: FontWeight.w700,
+1143:         ),
+1144:       ),
+1145:     );
+1146:   }
+1147: 
+1148:   /// BOUTON 194 - COMPACT & MODERNE
+1149:   Widget _build193Button(BuildContext context, LanguageService lang) {
+1150:     return Material(
+1151:       color: Colors.transparent,
+1152:       child: InkWell(
+1153:         onTap: _isProcessing ? null : () => _confirmCall193(context),
+1154:         borderRadius: BorderRadius.circular(12),
+1155:         child: Container(
+1156:           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+1157:           decoration: BoxDecoration(
+1158:             border: Border.all(color: Colors.red.withOpacity(0.3), width: 1.5),
+1159:             borderRadius: BorderRadius.circular(12),
+1160:             color: Colors.red.withOpacity(0.08),
+1161:           ),
+1162:           child: Row(
+1163:             mainAxisAlignment: MainAxisAlignment.center,
+1164:             children: [
+1165:               Icon(Icons.phone, color: Colors.red, size: 20),
+1166:               const SizedBox(width: 12),
+1167:               Column(
+1168:                 crossAxisAlignment: CrossAxisAlignment.start,
+1169:                 children: [
+1170:                   Text(
+1171:                     '194',
+1172:                     style: const TextStyle(
+1173:                       fontSize: 16,
+1174:                       fontWeight: FontWeight.bold,
+1175:                       color: Colors.red,
+1176:                       letterSpacing: 0.5,
+1177:                     ),
+1178:                   ),
+1179:                   Text(
+1180:                     lang.get('appel_urgence'),
+1181:                     style: TextStyle(
+1182:                       fontSize: 11,
+1183:                       color: Colors.red.withOpacity(0.7),
+1184:                       fontWeight: FontWeight.w500,
+1185:                     ),
+1186:                   ),
+1187:                 ],
+1188:               ),
+1189:               const Spacer(),
+1190:               Container(
+1191:                 padding: const EdgeInsets.all(6),
+1192:                 decoration: BoxDecoration(
+1193:                   color: Colors.red.withOpacity(0.15),
+1194:                   borderRadius: BorderRadius.circular(6),
+1195:                 ),
+1196:                 child: Icon(Icons.arrow_forward, size: 16, color: Colors.red),
+1197:               ),
+1198:             ],
+1199:           ),
+1200:         ),
+1201:       ),
+1202:     );
+1203:   }
+1204: 
+1205:   /// 🌍 SÉLECTEUR LANGUE
+1206:   Widget _buildLanguageSelector(BuildContext context, LanguageService lang) {
+1207:     return PopupMenuButton<Language>(
+1208:       onSelected: (Language language) {
+1209:         context.read<LanguageService>().setLanguage(language);
+1210:       },
+1211:       itemBuilder: (BuildContext context) => <PopupMenuEntry<Language>>[
+1212:         PopupMenuItem<Language>(
+1213:           value: Language.french,
+1214:           child: Row(
+1215:             children: [
+1216:               const Text('🇫🇷', style: TextStyle(fontSize: 16)),
+1217:               const SizedBox(width: 12),
+1218:               const Text('Français', style: TextStyle(fontSize: 14)),
+1219:               if (lang.currentLanguage == Language.french) ...[
+1220:                 const SizedBox(width: 8),
+1221:                 const Icon(Icons.check, color: Colors.blue, size: 18),
+1222:               ],
+1223:             ],
+1224:           ),
+1225:         ),
+1226:         PopupMenuItem<Language>(
+1227:           value: Language.arabic,
+1228:           child: Row(
+1229:             children: [
+1230:               const Text('🇹🇳', style: TextStyle(fontSize: 16)),
+1231:               const SizedBox(width: 12),
+1232:               const Text('العربية', style: TextStyle(fontSize: 14)),
+1233:               if (lang.currentLanguage == Language.arabic) ...[
+1234:                 const SizedBox(width: 8),
+1235:                 const Icon(Icons.check, color: Colors.red, size: 18),
+1236:               ],
+1237:             ],
+1238:           ),
+1239:         ),
+1240:       ],
+1241:       child: Container(
+1242:         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+1243:         decoration: BoxDecoration(
+1244:           color: Colors.white.withOpacity(0.15),
+1245:           borderRadius: BorderRadius.circular(8),
+1246:           border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
+1247:         ),
+1248:         child: Row(
+1249:           mainAxisSize: MainAxisSize.min,
+1250:           children: [
+1251:             Text(
+1252:               _getLanguageFlag(lang.currentLanguage),
+1253:               style: const TextStyle(fontSize: 16),
+1254:             ),
+1255:             const SizedBox(width: 4),
+1256:             Text(
+1257:               _getLanguageCode(lang.currentLanguage),
+1258:               style: const TextStyle(
+1259:                 color: Colors.black87,
+1260:                 fontWeight: FontWeight.bold,
+1261:                 fontSize: 12,
+1262:               ),
+1263:             ),
+1264:             const Icon(Icons.arrow_drop_down, color: Colors.black54, size: 16),
+1265:           ],
+1266:         ),
+1267:       ),
+1268:     );
+1269:   }
+1270: }

@@ -1,0 +1,420 @@
+/* ============================================
+   🔚 FOOTER MAIN STYLES
+   ============================================ */
+
+.footer {
+  width: 100%;
+  background: linear-gradient(135deg, #001a33 0%, #003d66 100%);
+  color: #ffffff;
+  padding: 1.4rem 1.5rem;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  border-top: 1px solid rgba(0, 180, 216, 0.2);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* ============================================
+   📦 FOOTER BODY
+   ============================================ */
+
+.footer-body {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 1.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* ============================================
+   📌 LEFT PANEL - LINKS
+   ============================================ */
+
+.left-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.footer-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #00b4d8;
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 2px solid #00b4d8;
+  padding-bottom: 0.5rem;
+}
+
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.footer-links li {
+  transition: all 0.3s ease;
+}
+
+.footer-links li + li {
+  margin-top: 0.35rem;
+}
+
+.footer-links a {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  transition: all 0.3s ease;
+  position: relative;
+  display: inline-block;
+}
+
+.footer-links a::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: #00b4d8;
+  transition: width 0.3s ease;
+}
+
+.footer-links a:hover {
+  color: #00b4d8;
+}
+
+.footer-links a:hover::after {
+  width: 100%;
+}
+
+/* ============================================
+   🌊 CENTER PANEL - BRANDING
+   ============================================ */
+
+.center-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.2rem 1rem;
+  background: rgba(0, 180, 216, 0.05);
+  border-radius: 12px;
+  border: 1px solid rgba(0, 180, 216, 0.2);
+}
+
+.footer-logo {
+  text-align: center;
+}
+
+.logo-text {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin: 0;
+  background: linear-gradient(135deg, #00b4d8, #0088aa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 1px;
+}
+
+.logo-tagline {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0.5rem 0 0 0;
+  font-style: italic;
+  letter-spacing: 0.5px;
+}
+
+.footer-status {
+  margin-top: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 180, 216, 0.28);
+  background: rgba(0, 180, 216, 0.12);
+  color: #b6ebff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+/* ============================================
+   👥 RIGHT PANEL - SOCIAL & COPYRIGHT
+   ============================================ */
+
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+/* ✅ Social Icons */
+.social-icons {
+  display: flex;
+  gap: 1rem;
+}
+
+.social-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(0, 180, 216, 0.15);
+  color: #00b4d8;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(0, 180, 216, 0.3);
+}
+
+.social-link:hover {
+  background: rgba(0, 180, 216, 0.3);
+  color: #ffffff;
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0, 180, 216, 0.3);
+}
+
+/* ✅ Copyright */
+.copyright {
+  text-align: right;
+}
+
+.copyright p {
+  margin: 0.5rem 0;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.6;
+}
+
+.brand-name {
+  color: #00b4d8;
+  font-weight: 600;
+}
+
+.author {
+  font-size: 0.85rem;
+}
+
+.author-link {
+  color: #00b4d8;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  font-weight: 600;
+}
+
+.author-link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* ============================================
+   🌊 FOOTER WAVE
+   ============================================ */
+
+.footer-wave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 50%;
+  animation: wave-reverse 6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes wave-reverse {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(50%);
+  }
+}
+
+/* ============================================
+   📱 RESPONSIVE - TABLET
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .footer-body {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .right-panel {
+    grid-column: 1 / -1;
+    align-items: center;
+    text-align: center;
+  }
+
+  .copyright {
+    text-align: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .footer {
+    padding: 1.15rem 1rem;
+  }
+
+  .footer-body {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .left-panel {
+    align-items: center;
+    text-align: center;
+  }
+
+  .center-panel {
+    order: 2;
+  }
+
+  .right-panel {
+    order: 3;
+    align-items: center;
+    text-align: center;
+  }
+
+  .copyright {
+    text-align: center;
+  }
+
+  .footer-title {
+    font-size: 0.95rem;
+  }
+
+  .footer-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .footer-links li {
+    margin: 0 1rem;
+  }
+
+  .logo-text {
+    font-size: 1.5rem;
+  }
+
+  .social-icons {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer {
+    padding: 1rem 0.8rem;
+  }
+
+  .footer-body {
+    gap: 0.85rem;
+  }
+
+  .left-panel {
+    gap: 1rem;
+  }
+
+  .footer-title {
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+  }
+
+  .footer-links {
+    gap: 0.5rem;
+  }
+
+  .footer-links li {
+    margin: 0 0.5rem;
+  }
+
+  .footer-links a {
+    font-size: 0.8rem;
+  }
+
+  .center-panel {
+    padding: 1.5rem 1rem;
+    gap: 0.75rem;
+  }
+
+  .logo-text {
+    font-size: 1.25rem;
+    letter-spacing: 0.5px;
+  }
+
+  .logo-tagline {
+    font-size: 0.75rem;
+  }
+
+  .right-panel {
+    gap: 1.5rem;
+  }
+
+  .social-icons {
+    gap: 1rem;
+  }
+
+  .social-link {
+    width: 36px;
+    height: 36px;
+  }
+
+  .copyright p {
+    font-size: 0.75rem;
+    margin: 0.25rem 0;
+  }
+
+  .author {
+    font-size: 0.7rem;
+  }
+}
+
+/* ============================================
+   🌙 DARK MODE SUPPORT
+   ============================================ */
+
+@media (prefers-color-scheme: dark) {
+  .footer {
+    background: linear-gradient(135deg, #0a0e27 0%, #1a2a4a 100%);
+  }
+
+  .footer-body {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .footer-links a {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .center-panel {
+    background: rgba(0, 180, 216, 0.08);
+  }
+}
+
+/* ============================================
+   ♿ ACCESSIBILITY
+   ============================================ */
+
+.footer a:focus {
+  outline: 2px solid #00b4d8;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.social-link:focus {
+  box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.5);
+}

@@ -1,0 +1,607 @@
+/* ============================================
+   📱 SIDEBAR MAIN STYLES
+   ============================================ */
+
+.sidebar-base {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100vh;
+  width: 250px;
+  background: linear-gradient(135deg, #001a33 0%, #003d66 100%);
+  color: #ffffff;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.sidebar-base.sidebar-mini {
+  width: 70px;
+}
+
+/* ============================================
+   🔝 SIDEBAR HEADER
+   ============================================ */
+
+.sidebar-header {
+  padding: 1.5rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(135deg, #002244 0%, #004d7a 100%);
+  min-height: 80px;
+  flex-shrink: 0;
+}
+
+.navbar-brand {
+  color: #ffffff;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.navbar-brand:hover {
+  color: #00b4d8;
+}
+
+.logo-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.sidebar-mini .logo-wrapper {
+  transform: scale(1.1);
+}
+
+.logo-wrapper:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+
+/* ✅ Logo Title Animation */
+.logo-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  margin: 0;
+  transition: all 0.3s ease;
+}
+
+.sidebar-mini .logo-title {
+  opacity: 0;
+  transform: translateX(-20px);
+  width: 0;
+}
+
+/* ============================================
+   🔘 SIDEBAR TOGGLE
+   ============================================ */
+
+.sidebar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.sidebar-toggle:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
+}
+
+.toggle-icon {
+  transition: transform 0.3s ease;
+}
+
+.toggle-icon.rotate-180 {
+  transform: rotate(180deg);
+}
+
+/* ============================================
+   📋 SIDEBAR BODY
+   ============================================ */
+
+.sidebar-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ✅ Wave Background */
+.wave-bg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 50% 50% 0 0;
+  animation: wave 6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes wave {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* ============================================
+   🧭 NAVIGATION ITEMS
+   ============================================ */
+
+.sidebar-list {
+  position: relative;
+  z-index: 2;
+}
+
+.navbar-nav {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* ============================================
+   🎨 ICON STYLES
+   ============================================ */
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+  color: currentColor;
+}
+
+.nav-link:hover .icon {
+  background: rgba(255, 255, 255, 0.15);
+  transform: scale(1.1);
+}
+
+.nav-item.active .icon {
+  background: rgba(0, 180, 216, 0.3);
+  color: #00b4d8;
+}
+
+.icon svg {
+  width: 20px;
+  height: 20px;
+  transition: all 0.3s ease;
+}
+
+/* ✅ Main Menu */
+.iq-main-menu {
+  padding-bottom: 1rem;
+}
+
+/* ✅ Secondary Menu */
+.iq-secondary-menu {
+  padding-top: 1rem;
+}
+
+/* ✅ Nav Divider */
+.nav-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.2) 50%,
+    transparent 100%
+  );
+  margin: 0.5rem 1rem;
+  transition: opacity 0.3s ease, margin 0.3s ease;
+}
+
+/* ✅ HIDE DIVIDER IN MINI SIDEBAR */
+.sidebar-mini .nav-divider {
+  opacity: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* ============================================
+   📌 NAV ITEM
+   ============================================ */
+
+.nav-item {
+  position: relative;
+  margin: 0.25rem 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0.75rem 1rem;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ✅ Hover State */
+.nav-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateX(4px);
+}
+
+/* ✅ Mini sidebar hover - NO TRANSFORM */
+.sidebar-mini .nav-link:hover {
+  transform: none;
+}
+
+.sidebar-mini .nav-link {
+  justify-content: center;
+  padding: 0.7rem 0.35rem;
+  gap: 0;
+  border-radius: 12px;
+  color: #ffffff;
+}
+
+.sidebar-mini .icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+  color: #f8fcff;
+}
+
+.sidebar-mini .icon svg,
+.sidebar-mini .nav-icon-symbol {
+  color: #f8fcff;
+}
+
+.sidebar-mini .nav-link:hover .icon {
+  background: rgba(255, 255, 255, 0.26);
+  border-color: rgba(255, 255, 255, 0.52);
+  transform: scale(1.08);
+}
+
+.sidebar-mini .nav-item.active .nav-link {
+  background: rgba(0, 180, 216, 0.26);
+  box-shadow: inset 0 0 10px rgba(0, 180, 216, 0.35);
+}
+
+.sidebar-mini .nav-item.active .icon {
+  background: linear-gradient(135deg, #00b4d8, #0088aa);
+  border-color: rgba(255, 255, 255, 0.65);
+  color: #ffffff;
+}
+
+/* ✅ Active State */
+.nav-item.active .nav-link {
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(0, 180, 216, 0.3), rgba(0, 100, 150, 0.2));
+  font-weight: 600;
+  box-shadow: inset 0 0 8px rgba(0, 180, 216, 0.2);
+}
+
+/* ✅ Danger State (Logout) */
+.nav-item.danger .nav-link {
+  color: #ff6b6b;
+}
+
+.nav-item.danger .nav-link:hover {
+  background: rgba(255, 107, 107, 0.15);
+  color: #ff8787;
+}
+
+/* ============================================
+   📝 NAV LABEL
+   ============================================ */
+
+.nav-label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  color: currentColor;
+}
+
+/* ✅ HIDE LABEL IN MINI SIDEBAR */
+.sidebar-mini .nav-label {
+  display: none !important;
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+/* ============================================
+   💬 TOOLTIP (Mini Sidebar)
+   ============================================ */
+
+.tooltip-label {
+  position: absolute;
+  left: 80px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: linear-gradient(135deg, #001f3f 0%, #004b7a 100%);
+  color: #ffffff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 180, 216, 0.3);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+  z-index: 1002;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tooltip-label span {
+  font-weight: 600;
+  color: #00b4d8;
+}
+
+.tooltip-label small {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ✅ SHOW TOOLTIP ON HOVER IN MINI */
+.sidebar-mini .nav-item:hover .tooltip-label {
+  opacity: 1;
+  left: 90px;
+}
+
+/* ✅ HIDE TOOLTIP IN FULL SIDEBAR */
+.sidebar:not(.sidebar-mini) .tooltip-label {
+  display: none !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ============================================
+   🎨 ICON & LABEL
+   ============================================ */
+
+.icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-link:hover .icon-wrapper {
+  background: rgba(255, 255, 255, 0.15);
+  transform: scale(1.1);
+}
+
+.nav-item.active .icon-wrapper {
+  background: rgba(0, 180, 216, 0.3);
+  color: #00b4d8;
+}
+
+.nav-icon {
+  transition: all 0.3s ease;
+}
+
+.nav-label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+/* ============================================
+   💬 TOOLTIP (Mini Sidebar)
+   ============================================ */
+
+.nav-tooltip {
+  position: absolute;
+  left: 80px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: linear-gradient(135deg, #001f3f 0%, #004b7a 100%);
+  color: #ffffff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 180, 216, 0.3);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+  z-index: 1002;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.nav-item:hover .nav-tooltip {
+  opacity: 1;
+  left: 90px;
+}
+
+.tooltip-text {
+  font-weight: 600;
+  color: #00b4d8;
+}
+
+.tooltip-desc {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ============================================
+   ✨ ACTIVE INDICATOR
+   ============================================ */
+
+.active-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #00b4d8 0%, #0088aa 100%);
+  border-radius: 0 3px 3px 0;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ============================================
+   🔚 SIDEBAR FOOTER
+   ============================================ */
+
+.sidebar-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+}
+
+.sidebar-mini .sidebar-footer {
+  padding: 0.5rem !important;
+}
+
+/* ============================================
+   📱 RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .sidebar-base {
+    width: 70px;
+  }
+
+  .sidebar-base.sidebar-mini {
+    width: 70px;
+  }
+
+  .logo-title {
+    opacity: 0;
+    transform: translateX(-20px);
+    width: 0;
+  }
+
+  .nav-label {
+    display: none;
+  }
+
+  .nav-link {
+    justify-content: center;
+    padding: 0.75rem;
+  }
+
+  .icon-wrapper {
+    width: 32px;
+    height: 32px;
+  }
+
+  .nav-icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar-header {
+    min-height: 60px;
+    padding: 1rem 0.5rem;
+  }
+
+  .navbar-brand {
+    gap: 0.5rem;
+  }
+
+  .logo-title {
+    font-size: 1rem;
+  }
+
+  .sidebar-toggle {
+    width: 32px;
+    height: 32px;
+  }
+
+  .toggle-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .nav-item {
+    margin: 0.15rem 0.25rem;
+  }
+
+  .nav-link {
+    padding: 0.6rem;
+    gap: 8px;
+  }
+}
+
+/* ============================================
+   🎨 SCROLLBAR STYLING
+   ============================================ */
+
+#my-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 180, 216, 0.5) transparent;
+}
+
+#my-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+#my-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#my-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0, 180, 216, 0.5);
+  border-radius: 3px;
+  transition: all 0.3s ease;
+}
+
+#my-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 180, 216, 0.8);
+}

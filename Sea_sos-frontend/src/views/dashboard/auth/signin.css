@@ -1,0 +1,550 @@
+/* ============================================
+   🇹🇳 SIGNIN PAGE - GOUVERNEMENT STYLE
+   ============================================ */
+
+.signin-government {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 100%);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* ============================================
+   📝 LEFT SIDE - FORM SECTION
+   ============================================ */
+
+.signin-form-section {
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  min-height: 100vh;
+}
+
+.signin-form-wrapper {
+  width: 100%;
+  max-width: 450px;
+}
+
+/* ============================================
+   🏛️ HEADER - MINISTRY INFO
+   ============================================ */
+
+.signin-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.ministry-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 1.5rem;
+  background: linear-gradient(135deg, #001a33 0%, #003d66 100%);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 26, 51, 0.2);
+}
+
+.ministry-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #001a33;
+  margin: 0 0 0.5rem 0;
+  letter-spacing: 1px;
+}
+
+.ministry-subtitle {
+  font-size: 0.95rem;
+  color: #666666;
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+.header-divider {
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(90deg, #001a33, #003d66);
+  margin: 1.5rem auto 0;
+  border-radius: 2px;
+}
+
+/* ============================================
+   🎴 SIGNIN CARD
+   ============================================ */
+
+.signin-card-gov {
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.signin-card-gov .card-body {
+  padding: 2rem;
+}
+
+/* ============================================
+   📝 FORM TITLE
+   ============================================ */
+
+.signin-form-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #001a33;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.3px;
+}
+
+/* ============================================
+   ⚠️ ALERTS
+   ============================================ */
+
+.signin-alert {
+  border: 1px solid #dc3545;
+  border-radius: 6px;
+  background: #f8d7da;
+  color: #721c24;
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.signin-alert .btn-close {
+  opacity: 0.7;
+}
+
+/* ============================================
+   📝 FORM FIELDS
+   ============================================ */
+
+.signin-form {
+  width: 100%;
+}
+
+.form-group-gov {
+  margin-bottom: 1.5rem;
+}
+
+.form-label-gov {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 0.75rem;
+  display: block;
+  letter-spacing: 0.3px;
+}
+
+/* ✅ Input Wrapper */
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #666666;
+  font-size: 0.95rem;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ✅ Government Input Control */
+.form-control-gov {
+  padding: 0.75rem 0.75rem 0.75rem 2.5rem !important;
+  border: 1px solid #d0d0d0;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  background: #fafafa;
+  color: #333333;
+  transition: all 0.25s ease;
+  font-weight: 500;
+}
+
+.form-control-gov::placeholder {
+  color: #999999;
+  font-weight: 400;
+}
+
+.form-control-gov:focus {
+  background: #ffffff;
+  border-color: #001a33;
+  box-shadow: 0 0 0 2px rgba(0, 26, 51, 0.05);
+  color: #333333;
+}
+
+.form-control-gov:disabled {
+  background: #f0f0f0;
+  color: #999999;
+  cursor: not-allowed;
+  border-color: #e0e0e0;
+}
+
+.form-control-gov.is-invalid {
+  border-color: #dc3545 !important;
+}
+
+.form-control-gov.is-invalid:focus {
+  box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.05);
+}
+
+.input-wrapper:focus-within .input-icon {
+  color: #001a33;
+}
+
+/* ✅ Error Text */
+.error-text {
+  color: #dc3545;
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+  display: block;
+  font-weight: 500;
+}
+
+/* ============================================
+   🔘 SIGNIN BUTTON
+   ============================================ */
+
+.btn-signin-gov {
+  padding: 0.85rem 1.5rem;
+  background: linear-gradient(135deg, #001a33 0%, #003d66 100%);
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 8px rgba(0, 26, 51, 0.15);
+  letter-spacing: 0.3px;
+}
+
+.btn-signin-gov:hover:not(:disabled) {
+  background: linear-gradient(135deg, #002a4d, #004d7a);
+  box-shadow: 0 4px 12px rgba(0, 26, 51, 0.25);
+  transform: translateY(-1px);
+}
+
+.btn-signin-gov:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-signin-gov:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   📌 FOOTER - SECURITY & SUPPORT
+   ============================================ */
+
+.signin-footer {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e0e0e0;
+  text-align: center;
+}
+
+.security-notice {
+  font-size: 0.9rem;
+  color: #666666;
+  margin-bottom: 1rem;
+  margin-top: 0;
+}
+
+.support-text {
+  font-size: 0.9rem;
+  color: #666666;
+  margin: 0;
+}
+
+.support-link {
+  color: #001a33;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.support-link:hover {
+  color: #003d66;
+  text-decoration: underline;
+}
+
+/* ============================================
+   🎖️ RIGHT SIDE - SEAL SECTION
+   ============================================ */
+
+.signin-seal-section {
+  background: linear-gradient(135deg, #001a33 0%, #003d66 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+.seal-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* ✅ Seal Background */
+.seal-background {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 350px;
+  height: 350px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  opacity: 0.5;
+}
+
+/* ✅ Seal Content */
+.seal-content {
+  position: relative;
+  z-index: 2;
+  color: #ffffff;
+}
+
+.seal-emblem {
+  font-size: 5rem;
+  margin-bottom: 1.5rem;
+  opacity: 0.9;
+}
+
+.seal-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+  letter-spacing: 1px;
+}
+
+.seal-subtitle {
+  font-size: 1.1rem;
+  margin: 0 0 2rem 0;
+  font-weight: 500;
+  opacity: 0.9;
+  letter-spacing: 0.5px;
+}
+
+/* ✅ Seal Info */
+.seal-info {
+  margin: 2rem 0;
+  padding: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.seal-info p {
+  margin: 0.75rem 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.seal-info p:first-child {
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+}
+
+.seal-description {
+  font-size: 0.9rem !important;
+  opacity: 0.85;
+}
+
+/* ✅ Security Badge */
+.security-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  margin: 1.5rem 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.badge-icon {
+  font-size: 2.5rem;
+}
+
+.security-badge p {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* ✅ Seal Footer */
+.seal-footer {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.version-info {
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem 0;
+  opacity: 0.8;
+}
+
+.copyright {
+  font-size: 0.85rem;
+  margin: 0;
+  opacity: 0.7;
+}
+
+/* ============================================
+   📱 RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .signin-form-section {
+    padding: 1.5rem;
+    min-height: auto;
+  }
+
+  .signin-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .ministry-title {
+    font-size: 1.5rem;
+  }
+
+  .signin-form-title {
+    font-size: 1.35rem;
+  }
+
+  .signin-card-gov .card-body {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .signin-form-section {
+    padding: 1rem;
+  }
+
+  .signin-form-wrapper {
+    max-width: 100%;
+  }
+
+  .signin-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .ministry-logo {
+    width: 60px;
+    height: 60px;
+  }
+
+  .ministry-title {
+    font-size: 1.35rem;
+  }
+
+  .ministry-subtitle {
+    font-size: 0.85rem;
+  }
+
+  .signin-card-gov .card-body {
+    padding: 1.25rem;
+  }
+
+  .signin-form-title {
+    font-size: 1.25rem;
+  }
+
+  .form-label-gov {
+    font-size: 0.9rem;
+  }
+
+  .form-control-gov {
+    font-size: 0.9rem;
+    padding: 0.65rem 0.65rem 0.65rem 2.25rem !important;
+  }
+
+  .btn-signin-gov {
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .security-notice,
+  .support-text {
+    font-size: 0.85rem;
+  }
+
+  .seal-emblem {
+    font-size: 4rem;
+  }
+
+  .seal-title {
+    font-size: 1.5rem;
+  }
+
+  .seal-subtitle {
+    font-size: 1rem;
+  }
+}
+
+/* ============================================
+   ♿ ACCESSIBILITY
+   ============================================ */
+
+.form-control-gov:focus,
+.btn-signin-gov:focus,
+.support-link:focus {
+  outline: 2px solid #001a33;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ============================================
+   🌙 HIGH CONTRAST MODE
+   ============================================ */
+
+@media (prefers-contrast: more) {
+  .form-control-gov {
+    border-width: 2px;
+  }
+
+  .btn-signin-gov {
+    font-weight: 700;
+  }
+
+  .security-notice,
+  .support-text {
+    font-weight: 600;
+  }
+}

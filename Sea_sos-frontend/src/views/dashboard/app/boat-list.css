@@ -1,0 +1,136 @@
+.boatlist-root .card-title {
+  margin-bottom: 0;
+}
+
+.boatlist-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.boatlist-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.boatlist-page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.boatlist-page-size .form-select {
+  width: 130px;
+}
+
+.boatlist-table-wrap {
+  border: 1px solid #dce8f3;
+  border-radius: 12px;
+}
+
+.boatlist-table {
+  min-width: 980px;
+  margin-bottom: 0;
+}
+
+.boatlist-table thead th {
+  white-space: nowrap;
+  font-size: 0.78rem;
+}
+
+.boatlist-table tbody td {
+  font-size: 0.86rem;
+}
+
+.boatlist-note-cell {
+  max-width: 280px;
+}
+
+.boatlist-actions-col {
+  min-width: 340px;
+}
+
+.boatlist-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.boatlist-action-btn {
+  min-width: 104px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.boatlist-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.boatlist-modal-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.boatlist-modal-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid #e3edf6;
+  border-radius: 8px;
+  background: #f8fbff;
+}
+
+.boatlist-modal-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: #5a6b7c;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.boatlist-modal-docs {
+  margin-top: 14px;
+  border: 1px solid #e3edf6;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+@media (max-width: 992px) {
+  .boatlist-actions-col {
+    min-width: 290px;
+  }
+
+  .boatlist-action-btn {
+    min-width: 94px;
+  }
+}
+
+@media (max-width: 576px) {
+  .boatlist-page-size {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .boatlist-actions {
+    width: 100%;
+  }
+
+  .boatlist-action-btn {
+    flex: 1 1 110px;
+  }
+}
